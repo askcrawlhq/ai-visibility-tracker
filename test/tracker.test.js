@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { UserError, actions, analyze, check, collect, fromFile, html, judge, markdown, readClaims, readRuns, save } from "../src/index.js";
+import { UserError, actions, analyze, check, collect, fromFile, html, judge, markdown, readClaims, readRuns, save, verifyMarkdown } from "../src/index.js";
 import { pageOf, quote, siteOf } from "../src/analyze.js";
 import { readReply } from "../src/collect.js";
 import { parseCsv, toCsv } from "../src/csv.js";
@@ -226,6 +226,11 @@ test("verify: Chinese columns and platform names work, unclear ones are refused"
   assert.throws(() => readClaims("prompt,engine\nx,Bard 9\n", "a.csv"), /not a platform we know/);
   assert.throws(() => judge([{ prompt: "x", engine: "chatgpt.web", claim: "cited" }], [], { brand: "Acme", aliases: [], domains: [], exclude: [] }), /--domain/);
   assert.equal(idOf("Google AI Overviews"), "google.ai_overview");
+});
+
+test("verify: with no answers the report has no empty headline", () => {
+  const claims = [{ prompt: "x", engine: "chatgpt.web", claim: "mentioned" }], target = { brand: "Acme", aliases: [], domains: [], exclude: [] };
+  assert.doesNotMatch(verifyMarkdown(judge(claims, [], target), { brand: "Acme", samples: 5, lang: "en" }), /\*{4}/);
 });
 
 test("import, init and quote text", async () => {

@@ -67,7 +67,7 @@ const MARK = { holds: "up", varies: "", never: "down", few: "soft" };
 
 export function verifyMarkdown(result, { brand, samples, lang }) {
   const t = TEXT[lang], cell = (text) => String(text).replaceAll("|", "\\|");
-  return `# ${t.title(brand)}\n\n${t.asked(result, samples)}\n\n**${result.of > 0 ? t.lead(result) : ""}** ${t.tally(result.tally)}\n\n| ${[t.question, t.platform, t.claim, t.seen, t.result].join(" | ")} |\n|---|---|---|---|---|\n${result.rows.map((each) => `| ${[each.prompt, nameOf(each.engine, lang), t.claims[each.claim], `${each.count}/${each.of}`, t.verdict[each.verdict]].map(cell).join(" | ")} |`).join("\n")}\n\n${t.note}\n`;
+  return `# ${t.title(brand)}\n\n${t.asked(result, samples)}\n\n${result.of > 0 ? `**${t.lead(result)}** ` : ""}${t.tally(result.tally)}\n\n| ${[t.question, t.platform, t.claim, t.seen, t.result].join(" | ")} |\n|---|---|---|---|---|\n${result.rows.map((each) => `| ${[each.prompt, nameOf(each.engine, lang), t.claims[each.claim], `${each.count}/${each.of}`, t.verdict[each.verdict]].map(cell).join(" | ")} |`).join("\n")}\n\n${t.note}\n`;
 }
 
 export function verifyHtml(result, { brand, samples, lang, at }) {

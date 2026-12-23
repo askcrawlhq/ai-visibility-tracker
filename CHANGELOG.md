@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+`verify` no longer prints an empty headline when no answer could be collected.
+
 ## 0.1.1
 
 Clearer introduction in English and Chinese. No change to the commands.
