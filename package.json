@@ -1,7 +1,7 @@
 {
   "name": "ai-visibility-tracker",
-  "version": "0.1.0",
-  "description": "Track how often ChatGPT, Gemini, Perplexity, Google AI Overviews, Doubao, Qwen and other AIs name your brand, who they name instead and which pages they use. One command, a report you can open offline, history in plain files, weekly runs on GitHub Actions.",
+  "version": "0.1.1",
+  "description": "AskCrawl's open-source AI visibility tracker (GEO / AEO): track how often ChatGPT, Gemini, Perplexity, Google AI Overviews, Doubao, Qwen and other AIs name your brand, who they name instead and which pages they use. One command, a report you can open offline, history in plain files, weekly runs on GitHub Actions.",
   "keywords": ["ai-visibility", "ai-visibility-tracker", "geo", "aeo", "generative-engine-optimization", "answer-engine-optimization", "llm-seo", "brand-monitoring", "citation-tracking", "chatgpt", "perplexity", "ai-overviews", "gemini", "doubao", "deepseek"],
   "homepage": "https://www.askcrawl.com/guides/build-ai-visibility-tracker/",
   "repository": { "type": "git", "url": "git+https://github.com/askcrawlhq/ai-visibility-tracker.git" },

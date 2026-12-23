@@ -1,6 +1,8 @@
 # AI 可见度（GEO）监测工具
 
-看豆包、DeepSeek、千问、元宝、百度 AI 搜索、ChatGPT 等 46 个入口提不提你、提到了谁、背后用了哪些网页。一条命令出报告，下载下来离线也能看；放到 GitHub 上，每周自己跑。不用服务器，不用数据库，不注册也能先看样例。
+`ai-visibility-tracker` 是 AskCrawl 开源的 AI 可见度（GEO）监测工具。填上你的品牌和客户会问的问题，它去豆包、DeepSeek、千问、元宝、文心、百度 AI 搜索、ChatGPT 等 46 个真实网页、App 和接口里提问，返回一份报告：每家 AI 提到你几次、推荐了哪些对手、用了哪些网页，接下来该做什么。一条命令就能跑，放到 GitHub 上每周自己跑，不用服务器，没有月费。
+
+先看一份做好的报告，不用注册：
 
 ```bash
 npx ai-visibility-tracker demo --lang zh
@@ -8,7 +10,7 @@ npx ai-visibility-tracker demo --lang zh
 
 ![报告：每家 AI 提到品牌的比例，和最强的对手放在一起比，最上面是接下来该做什么](https://raw.githubusercontent.com/askcrawlhq/ai-visibility-tracker/main/docs/report-zh.png)
 
-这是一份完整的报告，用包里自带的 397 条真实回答做的。[English](README.md)
+用包里自带的 397 条真实回答做的。[English](README.md)
 
 ## 报告里有什么
 

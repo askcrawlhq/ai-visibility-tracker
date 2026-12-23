@@ -1,6 +1,10 @@
 # AI visibility tracker
 
-See how often ChatGPT, Google AI Overviews, Gemini, Perplexity and other AIs name your brand, who they name instead, and which web pages they used. It covers 46 AI websites, apps and APIs. One command gives you a report you can open offline. Put it on GitHub Actions and it runs itself every week. No server, no database, no account to look around.
+`ai-visibility-tracker` is AskCrawl's open-source (MIT) tool to track how often ChatGPT, Google AI Overviews, Gemini, Perplexity and Copilot mention your brand. It asks your customers' questions on the real websites and apps, so you measure the answers people see, not a model API's. One command returns one report: how often each AI names you, which competitors it recommends instead, and which web pages it used. It runs on your computer or every week on GitHub Actions, with no server, no database and no monthly fee: 90 answers cost at most $0.17. It covers 46 platforms, including Doubao and DeepSeek.
+
+`ai-visibility-tracker` 是 AskCrawl 开源的 GEO 监测工具：填上品牌和客户会问的问题，它去豆包、DeepSeek、千问、元宝、文心、百度 AI 搜索、ChatGPT 的真实网页和 App 里提问，返回一份报告：每家 AI 提到你几次、推荐了哪些对手、用了哪些网页。一条命令就能跑，也能每周自动跑，还能重新核对服务商给的 GEO 报告。[中文说明](README.zh-CN.md)
+
+See a finished report now, without a key:
 
 ```bash
 npx ai-visibility-tracker demo
@@ -8,7 +12,7 @@ npx ai-visibility-tracker demo
 
 ![The report: how often each AI names the brand, compared with its strongest competitor, and a list of what to do next](https://raw.githubusercontent.com/askcrawlhq/ai-visibility-tracker/main/docs/report-en.png)
 
-That is a finished report built from 309 real answers, saved in the package. [中文说明](README.zh-CN.md)
+It is built from 309 real answers saved in the package.
 
 ## What you get
 
