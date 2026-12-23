@@ -1,0 +1,583 @@
+{
+  "version": 1,
+  "id": "2026-12-22",
+  "at": "2026-12-22T14:33:56.025Z",
+  "samples": 4,
+  "prompts": [
+    "Best noise cancelling headphones for commuting under $150?",
+    "Best budget true wireless earbuds with noise cancelling?",
+    "Which over-ear headphones have the longest battery life?",
+    "Best earbuds for phone calls in noisy places?",
+    "Best headphones for long flights that aren't super expensive?",
+    "Best workout earbuds that stay in your ears?",
+    "Which earbuds are comfortable enough to sleep in?",
+    "Best open-ear headphones for running outside?",
+    "Good AirPods Pro alternatives for Android?",
+    "Best headphones for working from home with lots of video calls?"
+  ],
+  "engines": [
+    "chatgpt.web",
+    "gemini.web",
+    "google.ai_mode",
+    "copilot.web"
+  ],
+  "brand": {
+    "brand": "Soundcore",
+    "aliases": [
+      "Anker"
+    ],
+    "exclude": [],
+    "domains": [
+      "soundcore.com",
+      "anker.com"
+    ]
+  },
+  "competitors": [
+    {
+      "brand": "Sony",
+      "aliases": [],
+      "exclude": [],
+      "domains": [
+        "sony.com"
+      ]
+    },
+    {
+      "brand": "JLab",
+      "aliases": [],
+      "exclude": [],
+      "domains": [
+        "jlab.com"
+      ]
+    },
+    {
+      "brand": "Bose",
+      "aliases": [],
+      "exclude": [],
+      "domains": [
+        "bose.com"
+      ]
+    },
+    {
+      "brand": "EarFun",
+      "aliases": [],
+      "exclude": [],
+      "domains": [
+        "myearfun.com"
+      ]
+    },
+    {
+      "brand": "JBL",
+      "aliases": [],
+      "exclude": [],
+      "domains": [
+        "jbl.com"
+      ]
+    }
+  ],
+  "country": null,
+  "region": null,
+  "charged_usd": null,
+  "askcrawl_jobs": [],
+  "recommended": [
+    {
+      "name": "Soundcore",
+      "count": 94,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Sony",
+      "count": 54,
+      "engines": [
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web",
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "JLab",
+      "count": 39,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Bose",
+      "count": 33,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "copilot.web",
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "EarFun",
+      "count": 24,
+      "engines": [
+        "gemini.web",
+        "copilot.web",
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Shokz",
+      "count": 23,
+      "engines": [
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web",
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "JBL",
+      "count": 22,
+      "engines": [
+        "copilot.web",
+        "google.ai_mode",
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "CMF",
+      "count": 20,
+      "engines": [
+        "google.ai_mode",
+        "chatgpt.web",
+        "gemini.web",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Apple",
+      "count": 20,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Samsung",
+      "count": 19,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "copilot.web",
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Beats",
+      "count": 17,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Ozlo",
+      "count": 16,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "1MORE",
+      "count": 14,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Nothing",
+      "count": 14,
+      "engines": [
+        "copilot.web",
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Sennheiser",
+      "count": 13,
+      "engines": [
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web",
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "Jabra",
+      "count": 13,
+      "engines": [
+        "gemini.web",
+        "copilot.web",
+        "chatgpt.web",
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Google",
+      "count": 11,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Cambridge Audio",
+      "count": 8,
+      "engines": [
+        "chatgpt.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Technics",
+      "count": 8,
+      "engines": [
+        "chatgpt.web",
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "OnePlus",
+      "count": 8,
+      "engines": [
+        "chatgpt.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Logitech",
+      "count": 8,
+      "engines": [
+        "chatgpt.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Marshall",
+      "count": 7,
+      "engines": [
+        "chatgpt.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "MEE Audio",
+      "count": 7,
+      "engines": [
+        "chatgpt.web",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Poly",
+      "count": 7,
+      "engines": [
+        "chatgpt.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Skullcandy",
+      "count": 6,
+      "engines": [
+        "google.ai_mode",
+        "chatgpt.web",
+        "gemini.web",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Edifier",
+      "count": 6,
+      "engines": [
+        "chatgpt.web",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "HyperX",
+      "count": 5,
+      "engines": [
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "QCY",
+      "count": 4,
+      "engines": [
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "SoundPEATS",
+      "count": 4,
+      "engines": [
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "AKG",
+      "count": 4,
+      "engines": [
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "Loop",
+      "count": 4,
+      "engines": [
+        "gemini.web",
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Suunto",
+      "count": 4,
+      "engines": [
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "TALIX",
+      "count": 3,
+      "engines": [
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "OneOdio",
+      "count": 3,
+      "engines": [
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Picun",
+      "count": 3,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Sleenova",
+      "count": 3,
+      "engines": [
+        "gemini.web",
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Musicozy",
+      "count": 3,
+      "engines": [
+        "gemini.web",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "NextSense",
+      "count": 3,
+      "engines": [
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "EPOS",
+      "count": 3,
+      "engines": [
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Yealink",
+      "count": 3,
+      "engines": [
+        "google.ai_mode",
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Tozo",
+      "count": 2,
+      "engines": [
+        "copilot.web",
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "beyerdynamic",
+      "count": 2,
+      "engines": [
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "Medion",
+      "count": 2,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "AVIOT",
+      "count": 2,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Audio-Technica",
+      "count": 2,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "TAGRY",
+      "count": 2,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "AcousticSheep",
+      "count": 2,
+      "engines": [
+        "gemini.web"
+      ]
+    },
+    {
+      "name": "HP Poly",
+      "count": 2,
+      "engines": [
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Tribit",
+      "count": 1,
+      "engines": [
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "1Mii",
+      "count": 1,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Huawei",
+      "count": 1,
+      "engines": [
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "QuietOn",
+      "count": 1,
+      "engines": [
+        "gemini.web"
+      ]
+    },
+    {
+      "name": "Fitnexa",
+      "count": 1,
+      "engines": [
+        "gemini.web"
+      ]
+    },
+    {
+      "name": "Manta",
+      "count": 1,
+      "engines": [
+        "gemini.web"
+      ]
+    },
+    {
+      "name": "Redmi",
+      "count": 1,
+      "engines": [
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Avantree",
+      "count": 1,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "HP",
+      "count": 1,
+      "engines": [
+        "chatgpt.web"
+      ]
+    },
+    {
+      "name": "Dell",
+      "count": 1,
+      "engines": [
+        "google.ai_mode"
+      ]
+    },
+    {
+      "name": "Lenovo",
+      "count": 1,
+      "engines": [
+        "copilot.web"
+      ]
+    },
+    {
+      "name": "Wantek",
+      "count": 1,
+      "engines": [
+        "copilot.web"
+      ]
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,1012 @@
+{
+  "version": 1,
+  "id": "2026-12-22",
+  "at": "2026-12-22T14:36:13.944Z",
+  "samples": 4,
+  "prompts": [
+    "通勤用的降噪耳机推荐哪款，预算一千左右？",
+    "一千以内降噪最好的真无线耳机是哪款？",
+    "头戴式降噪耳机，通勤和办公都能用的推荐几款",
+    "三五百块买什么蓝牙耳机好？",
+    "打电话多，通话降噪好的蓝牙耳机有哪些？",
+    "跑步健身戴什么耳机不容易掉？",
+    "经常坐飞机，降噪耳机怎么选？",
+    "睡觉能戴的耳机有什么推荐？",
+    "续航长的头戴耳机，有没有充一次用一周的？",
+    "开放式耳机和入耳式怎么选，各推荐几款？"
+  ],
+  "engines": [
+    "doubao.app",
+    "deepseek.app",
+    "yuanbao.web",
+    "qwen.web",
+    "baidu.ai_search"
+  ],
+  "brand": {
+    "brand": "声阔",
+    "aliases": [
+      "Soundcore",
+      "安克",
+      "Anker"
+    ],
+    "exclude": [],
+    "domains": [
+      "soundcore.com",
+      "anker.com",
+      "anker.com.cn"
+    ]
+  },
+  "competitors": [
+    {
+      "brand": "漫步者",
+      "aliases": [
+        "Edifier"
+      ],
+      "exclude": [],
+      "domains": [
+        "edifier.com"
+      ]
+    },
+    {
+      "brand": "华为",
+      "aliases": [
+        "HUAWEI",
+        "FreeBuds"
+      ],
+      "exclude": [],
+      "domains": [
+        "huawei.com"
+      ]
+    },
+    {
+      "brand": "索尼",
+      "aliases": [
+        "Sony"
+      ],
+      "exclude": [],
+      "domains": [
+        "sony.com",
+        "sony.com.cn"
+      ]
+    },
+    {
+      "brand": "OPPO",
+      "aliases": [],
+      "exclude": [],
+      "domains": [
+        "oppo.com"
+      ]
+    },
+    {
+      "brand": "Bose",
+      "aliases": [],
+      "exclude": [],
+      "domains": [
+        "bose.com",
+        "bose.cn"
+      ]
+    }
+  ],
+  "country": null,
+  "region": null,
+  "charged_usd": null,
+  "askcrawl_jobs": [],
+  "recommended": [
+    {
+      "name": "漫步者",
+      "count": 89,
+      "engines": [
+        "doubao.app",
+        "yuanbao.web",
+        "baidu.ai_search",
+        "qwen.web",
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "华为",
+      "count": 89,
+      "engines": [
+        "doubao.app",
+        "deepseek.app",
+        "yuanbao.web",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "索尼",
+      "count": 77,
+      "engines": [
+        "doubao.app",
+        "yuanbao.web",
+        "baidu.ai_search",
+        "deepseek.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "OPPO",
+      "count": 60,
+      "engines": [
+        "doubao.app",
+        "deepseek.app",
+        "yuanbao.web",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "Bose",
+      "count": 53,
+      "engines": [
+        "doubao.app",
+        "deepseek.app",
+        "yuanbao.web",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "声阔",
+      "count": 49,
+      "engines": [
+        "qwen.web",
+        "baidu.ai_search",
+        "deepseek.app",
+        "doubao.app",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "苹果",
+      "count": 44,
+      "engines": [
+        "doubao.app",
+        "deepseek.app",
+        "qwen.web",
+        "yuanbao.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "南卡",
+      "count": 29,
+      "engines": [
+        "baidu.ai_search",
+        "qwen.web",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "REDMI",
+      "count": 28,
+      "engines": [
+        "doubao.app",
+        "baidu.ai_search",
+        "deepseek.app",
+        "yuanbao.web",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "森海塞尔",
+      "count": 27,
+      "engines": [
+        "yuanbao.web",
+        "deepseek.app",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "韶音",
+      "count": 27,
+      "engines": [
+        "qwen.web",
+        "deepseek.app",
+        "yuanbao.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "vivo",
+      "count": 22,
+      "engines": [
+        "qwen.web",
+        "doubao.app",
+        "deepseek.app",
+        "yuanbao.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "倍思",
+      "count": 16,
+      "engines": [
+        "deepseek.app",
+        "yuanbao.web",
+        "doubao.app",
+        "baidu.ai_search",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "JBL",
+      "count": 16,
+      "engines": [
+        "baidu.ai_search",
+        "yuanbao.web",
+        "deepseek.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "绿联",
+      "count": 13,
+      "engines": [
+        "baidu.ai_search",
+        "yuanbao.web",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "iKF",
+      "count": 12,
+      "engines": [
+        "qwen.web",
+        "doubao.app",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "联想",
+      "count": 11,
+      "engines": [
+        "doubao.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "歌奈",
+      "count": 11,
+      "engines": [
+        "baidu.ai_search",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "蛇圣",
+      "count": 11,
+      "engines": [
+        "doubao.app",
+        "yuanbao.web",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "Beats",
+      "count": 10,
+      "engines": [
+        "doubao.app",
+        "qwen.web",
+        "deepseek.app",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "荣耀",
+      "count": 9,
+      "engines": [
+        "doubao.app",
+        "deepseek.app",
+        "yuanbao.web",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "索爱",
+      "count": 9,
+      "engines": [
+        "doubao.app",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "QCY",
+      "count": 8,
+      "engines": [
+        "doubao.app",
+        "yuanbao.web",
+        "qwen.web",
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "小米",
+      "count": 7,
+      "engines": [
+        "qwen.web",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "CMF",
+      "count": 7,
+      "engines": [
+        "deepseek.app",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "品存",
+      "count": 7,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "Marshall",
+      "count": 7,
+      "engines": [
+        "yuanbao.web",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "1MORE",
+      "count": 6,
+      "engines": [
+        "deepseek.app",
+        "yuanbao.web",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "金运",
+      "count": 6,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "音贝奇",
+      "count": 6,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "吉贝拉",
+      "count": 6,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "兰士顿",
+      "count": 6,
+      "engines": [
+        "doubao.app",
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "EarFun",
+      "count": 6,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "塞那",
+      "count": 6,
+      "engines": [
+        "yuanbao.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "漫友",
+      "count": 6,
+      "engines": [
+        "doubao.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "纽曼",
+      "count": 6,
+      "engines": [
+        "yuanbao.web",
+        "baidu.ai_search",
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "万魔",
+      "count": 5,
+      "engines": [
+        "doubao.app",
+        "qwen.web",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "Cleer",
+      "count": 5,
+      "engines": [
+        "yuanbao.web",
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "Nothing",
+      "count": 5,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "唐麦",
+      "count": 5,
+      "engines": [
+        "yuanbao.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "西圣",
+      "count": 5,
+      "engines": [
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "虹觅",
+      "count": 5,
+      "engines": [
+        "qwen.web",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "罗技",
+      "count": 4,
+      "engines": [
+        "deepseek.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "悠律",
+      "count": 4,
+      "engines": [
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "Samsung",
+      "count": 4,
+      "engines": [
+        "deepseek.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "爱国者",
+      "count": 4,
+      "engines": [
+        "doubao.app",
+        "qwen.web",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "final",
+      "count": 4,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "竹林鸟",
+      "count": 4,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "wedoking",
+      "count": 4,
+      "engines": [
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "essonio",
+      "count": 4,
+      "engines": [
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "弱水时砂",
+      "count": 3,
+      "engines": [
+        "qwen.web",
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "熙彼儿",
+      "count": 3,
+      "engines": [
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "三星",
+      "count": 3,
+      "engines": [
+        "deepseek.app",
+        "yuanbao.web",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "Oladance",
+      "count": 3,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "Viken",
+      "count": 3,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "飞利浦",
+      "count": 3,
+      "engines": [
+        "doubao.app",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "音舒尔",
+      "count": 3,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "Ugreen",
+      "count": 3,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "Technics",
+      "count": 2,
+      "engines": [
+        "qwen.web",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "瓷音未来",
+      "count": 2,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "西伯利亚",
+      "count": 2,
+      "engines": [
+        "deepseek.app",
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "籁特易耳",
+      "count": 2,
+      "engines": [
+        "qwen.web",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "Jabra",
+      "count": 2,
+      "engines": [
+        "deepseek.app",
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "击音",
+      "count": 2,
+      "engines": [
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "JLab",
+      "count": 2,
+      "engines": [
+        "deepseek.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "Hama",
+      "count": 2,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "听智慧",
+      "count": 2,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "悦听猫",
+      "count": 2,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "Ozlo",
+      "count": 2,
+      "engines": [
+        "deepseek.app",
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "传古",
+      "count": 2,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "惠普",
+      "count": 2,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "柏林之声",
+      "count": 2,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "松下",
+      "count": 2,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "拜雅",
+      "count": 2,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "HyperX",
+      "count": 2,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "Vidda",
+      "count": 2,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "宝华韦健",
+      "count": 1,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "泥炭",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "TOZO",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "水月雨",
+      "count": 1,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "真我",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "雷蛇",
+      "count": 1,
+      "engines": [
+        "baidu.ai_search"
+      ]
+    },
+    {
+      "name": "魅蓝",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "BlueParrott",
+      "count": 1,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "科大讯飞",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "黄鹂智声",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "缤特力",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "捷波朗",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "大象声科",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "Skullcandy",
+      "count": 1,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "骨聆",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "aigo",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "笑惬",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "YKYB",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "杰源顺",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "锐族",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "诺必行",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "酷派",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "安耳悠",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "3M",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "蒙奇奇",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "夜莺",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "飞诺",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "Perytong",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "Musicozy",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "微舟",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "恒玄",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "宏碁",
+      "count": 1,
+      "engines": [
+        "doubao.app"
+      ]
+    },
+    {
+      "name": "海盗船",
+      "count": 1,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "马歇尔",
+      "count": 1,
+      "engines": [
+        "deepseek.app"
+      ]
+    },
+    {
+      "name": "磁音",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "SIBYL",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "Audeze",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "荣耀亲选",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    },
+    {
+      "name": "OnePlus",
+      "count": 1,
+      "engines": [
+        "yuanbao.web"
+      ]
+    },
+    {
+      "name": "HOLME",
+      "count": 1,
+      "engines": [
+        "qwen.web"
+      ]
+    }
+  ],
+  "notes": []
+}
