@@ -67,8 +67,8 @@ Because they are different answers. AskCrawl asked the same questions at the sam
 
 | | Same sources | Same brands |
 |---|---|---|
-| Perplexity: website and API | 10% of URLs | 46% |
-| Perplexity: website asked twice | 62% of URLs | 80% |
+| Perplexity: website and API | 33% of website-cited URLs in API (10% Jaccard) | 46% |
+| Perplexity: website asked twice | ~75% repeated (62% Jaccard) | 80% |
 
 [Method and data](https://www.askcrawl.com/research/web-vs-api/), 384 answers, December 2026. If you do want a model API, or want to compare the two, add it next to the websites with your own key for it:
 
@@ -139,4 +139,4 @@ console.log(report.overall.mention, report.change?.verdict, report.pages.slice(0
 
 ## License
 
-MIT. Made by [AskCrawl](https://www.askcrawl.com), an API for real AI answers. Questions and ideas: [open an issue](https://github.com/askcrawlhq/ai-visibility-tracker/issues).
+MIT. Made by [AskCrawl](https://www.askcrawl.com), an API for real AI answers ([Python on PyPI](https://pypi.org/project/askcrawl/) · [Node.js on npm](https://www.npmjs.com/package/askcrawl) · [MCP (`askcrawl-mcp`)](https://github.com/askcrawlhq/askcrawl-mcp)). Questions and ideas: [open an issue](https://github.com/askcrawlhq/ai-visibility-tracker/issues).
