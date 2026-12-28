@@ -1,6 +1,6 @@
 ---
 name: ai-visibility-tracker
-description: Measure how often ChatGPT, Google AI Overviews, Gemini, Perplexity, Doubao, Qwen and other AIs name a brand, who they name instead and which pages they use, then turn it into a work list. Use when the user asks "does ChatGPT recommend us", "check our AI visibility", "which pages does AI cite", "who does AI recommend instead of us", wants a weekly AI visibility report, or wants to check a GEO/AEO agency's report. 中文：查 AI 推不推荐我们、AI 可见度、GEO 效果、豆包和 DeepSeek 怎么说我们、核对服务商的 GEO 报告。
+description: Measure how often ChatGPT, Google AI Overviews, Gemini, Perplexity, Doubao, Qwen and other AIs name a brand, who they name instead and which pages they list or cite, then turn it into a work list. Use when the user asks "does ChatGPT recommend us", "check our AI visibility", "which pages does AI cite", "who does AI recommend instead of us", wants a weekly AI visibility report, or wants to check a GEO/AEO agency's report. 中文：查 AI 推不推荐我们、AI 可见度、GEO 效果、豆包和 DeepSeek 怎么说我们、核对服务商的 GEO 报告。
 ---
 
 # AI visibility tracker
@@ -15,15 +15,25 @@ If the user has no key or only wants to see what this does:
 npx ai-visibility-tracker demo          # --lang zh for Chinese
 ```
 
-Say clearly that it is sample data about another brand, not their result.
+Explain that these are synthetic examples for a fictional brand. The demo makes no collection calls and uses no credit.
 
 ## Measure a brand
 
-1. Settings: `npx ai-visibility-tracker init "Brand" --category "what they sell" --domain example.com --competitor "Rival"`. Ask for the competitors if you do not know them.
-2. Read `tracker.json` with the user. Replace questions their customers would not ask. Leave the brand's name out of the questions: asking about the brand by name always finds it. Add other spellings of the brand to `aliases`.
-3. `npx ai-visibility-tracker run --quote`, tell the user the most it can cost, and **wait for a yes**. `run` spends their credit.
-4. `npx ai-visibility-tracker run`. It can take minutes. If it stops half way, run the same command again: same job, no second charge.
-5. Read `report/report.json`, not the HTML.
+Choose one workflow per fresh `$0.20` trial. Use a separate empty folder without a key for init. Ask for the brand, domain and competitors first. Review all ten questions in `tracker.json` and remove brand names from the prompts. Set `ASKCRAWL_API_KEY` only after this review. The quote contacts AskCrawl but submits nothing. Check balance and show the maximum. **Wait for explicit approval before the final command.** Do not change inputs after quoting.
+
+### English
+
+1. `npx ai-visibility-tracker init "Acme" --category "note-taking app" --domain acme.com --competitor Evernote`
+2. `npx ai-visibility-tracker run --quote` for ten questions on ChatGPT, Google AI Overviews and Gemini, three samples each (90 answers, `$0.1695`).
+3. Only after approval, `npx ai-visibility-tracker run` spends credit.
+
+### 中文
+
+1. `npx ai-visibility-tracker init "你的品牌" --category "扫地机器人" --domain example.com --competitor "对手" --lang zh`。先不设 Key，核对 `tracker.json` 的前三题，再设置 Key。
+2. `npx ai-visibility-tracker run --quote --first 3` 只报价。豆包、百度 AI 搜索、千问、文心各问 3 次，36 条回答约 `$0.18765`。中英文各按独立的新账户算。
+3. 核对余额和报价，等用户明确同意花费，再原样执行 `npx ai-visibility-tracker run --first 3`，只提交前三题。
+
+Read `report/report.json`. If interrupted, check for an existing job ID before retrying. Retrieve the same saved job on the same UTC day with the same settings and flags. Stop on uncertain submission.
 
 ## Check someone else's report
 

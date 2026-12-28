@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -21,6 +21,11 @@ const cli = (args, { cwd, env = {} }) => new Promise((done) => {
   if (env.GITHUB_STEP_SUMMARY) clean.GITHUB_STEP_SUMMARY = env.GITHUB_STEP_SUMMARY;
   execFile(process.execPath, [CLI, ...args], { cwd, env: clean }, (error, stdout, stderr) => done({ code: error?.code ?? 0, stdout, stderr }));
 });
+const conditions = ({ country = null, region = null }) => ({
+  surface: "web", interface: null, login: "signed_out", thinking: null,
+  requested: { country, region }, actual: { country: null, region: null },
+});
+const channel = { id: "sample", tier: "basic", fallback: false };
 const base = (more = {}) => check({ brand: { brand: "Acme", aliases: ["Acme Inc"], domains: ["acme.com"] }, competitors: ["Globex"], prompts: ["best widget?", "cheap widget?"], engines: ["chatgpt.web", "gemini.web"], samples: 2, ...more });
 
 /** A stand-in for the AskCrawl API: remembers what was submitted and answers from a function. */
@@ -42,7 +47,7 @@ async function server(t, { price = 0.002, answer, judgments = true, fail = () =>
       if (!jobs.has(id)) {
         const items = prompts.flatMap((prompt, p) => engines.flatMap((engine) => Array.from({ length: input.samples ?? 1 }, (_, i) => {
           const failed = fail(prompt, engine, i), got = failed ? {} : answer(prompt, engine, i);
-          return { id: `${id.slice(0, 24)}${String(p).padStart(4, "0")}${engines.indexOf(engine)}${String(i).padStart(7, "0")}`, job_id: id, engine, prompt, prompt_index: p + 1, position: 0, prompt_id: null, meta: null, sample: { index: i + 1, of: input.samples ?? 1 }, status: failed ? "failed" : "answered", failure_reason: failed ? "upstream" : null, text: got.text ?? null, markdown: got.text ?? null, citations: got.citations ?? [], search_queries: null, products: null, brands: null, evidence: { captured_at: "2026-12-23T00:00:00Z" } };
+          return { id: `${id.slice(0, 24)}${String(p).padStart(4, "0")}${engines.indexOf(engine)}${String(i).padStart(7, "0")}`, job_id: id, engine, prompt, prompt_index: p + 1, position: 0, prompt_id: null, meta: null, sample: { index: i + 1, of: input.samples ?? 1 }, channel, conditions: conditions(input), status: failed ? "failed" : "answered", failure_reason: failed ? "upstream" : null, text: got.text ?? null, markdown: got.text ?? null, citations: got.citations ?? [], search_queries: null, products: null, brands: null, evidence: { captured_at: "2026-12-23T00:00:00Z" } };
         })));
         const failed = items.filter((each) => each.status === "failed").length;
         jobs.set(id, { key, id, items, job: { id, status: "completed", total: items.length, counts: { answered: items.length - failed, no_answer: 0, refused: 0, failed, pending: 0 }, max_charge: "0.1", held: "0", charged: ((items.length - failed) * price).toFixed(4), retry_after_seconds: null, created_at: "2026-12-23T00:00:00Z" } });
@@ -97,7 +102,24 @@ test("sample reports: numbers match a plain count, both languages render, nothin
     const runs = await readRuns(join(SAMPLE, lang)), report = analyze(runs.at(-1), runs.slice(0, -1)), last = runs.at(-1);
     const names = [last.run.brand.brand, ...last.run.brand.aliases].map((each) => each.toLowerCase());
     assert.equal(report.overall.mention.count, last.answers.filter((each) => names.some((name) => each.text.toLowerCase().includes(name))).length);
-    assert.equal(report.change.verdict, "same");
+    assert.deepEqual([report.recommended.count, report.recommended.of, report.recommendation_unknown], lang === "zh" ? [49, 197, 2] : [103, 160, 0]);
+    if (lang === "zh") {
+      const qwen = last.answers.filter((row) => row.engine === "qwen.web");
+      const listed = report.pages.filter((p) => p.by_engine["qwen.web"]);
+      assert.deepEqual([qwen.length, qwen.flatMap((r) => r.sources).length, listed.length], [40, 402, 190]);
+      assert.ok(listed.every((p) => p.by_engine["qwen.web"].unknown > 0 && p.by_engine["qwen.web"].used === 0));
+      assert.deepEqual([report.own_used.count, report.own_used.of, report.own_used.bounds], [3, 15, [[3, 197], [6, 197]]]);
+      assert.match(markdown(report, lang), /百度 AI 搜索 10 题、24 条不同正文/);
+      assert.match(html(report, last, lang), /列为来源，引用用途未知/);
+    }
+    assert.equal(report.change, null); // v1 didn't record the account, tier and mode.
+    assert.equal(report.comparison_skipped, true);
+    // Exercise the same verdict on a balanced subset with explicit synthetic conditions.
+    const complete = runs.at(-1).run.engines.filter((id) => runs.every(({ run, answers }) =>
+      answers.filter((row) => row.engine === id).length === run.samples * run.prompts.length));
+    const periods = runs.map(({ run, answers }) => ({ run: { ...run, engines: complete, account: "fixture" },
+      answers: answers.filter((row) => complete.includes(row.engine)).map((row) => ({ ...row, mode: "standard", tier: "basic", country: "default" })) }));
+    assert.equal(analyze(periods[1], [periods[0]]).change.verdict, "same");
     assert.equal(report.engines.reduce((sum, each) => sum + each.mention.of, 0), last.answers.length);
     const page = html(report, last, lang);
     assert.doesNotMatch(page, /<(script|img|link|iframe)[^>]+(src|href)=/i);
@@ -125,10 +147,11 @@ test("run: quotes first, keeps failed answers out of the rate, and starting agai
   assert.deepEqual([report.pages[0].url, report.pages[0].answers, report.pages.length], ["https://review.example/top", 3, 1]);
   assert.deepEqual(report.also_recommended.map((each) => each.name), ["Initech"]);
   assert.equal((await cli(["run"], { cwd, env })).code, 0);
-  assert.equal(seen.submits[0].key, seen.submits[1].key);
+  assert.equal(seen.submits.length, 1); // Retrieve by job ID. No second submit.
+  assert.equal(JSON.parse(await readFile(join(cwd, "report/report.json"), "utf8")).id, report.id);
   assert.equal(seen.submits[0].max, "0.0160"); // The quote, not the whole limit.
   assert.equal((await cli(["run", "--again"], { cwd, env })).code, 0);
-  assert.notEqual(seen.submits[2].key, seen.submits[0].key);
+  assert.notEqual(seen.submits[1].key, seen.submits[0].key);
   assert.equal((await readdir(join(cwd, "data"))).length, 2);
   // Changed settings on the same day never overwrite answers that were paid for.
   assert.equal((await cli(["run", "--first", "1"], { cwd, env })).code, 0);
@@ -188,11 +211,12 @@ test("run: a missing judgment does not lose the answers", async (t) => {
 });
 
 test("run --fail-on-drop: code 3 only when the drop is larger than chance", async (t) => {
-  const cwd = await temp(), prompts = Array.from({ length: 10 }, (_, i) => `question ${i}`), old = check({ brand: "Acme", prompts, engines: ["chatgpt.web"], samples: 4 });
-  const make = (hit) => prompts.flatMap((prompt, p) => Array.from({ length: 4 }, (_, i) => ({ prompt, engine: "chatgpt.web", text: hit(p, i) ? `Acme works, ${p} ${i}` : `Nothing here, ${p} ${i}` })));
+  const cwd = await temp(), prompts = Array.from({ length: 10 }, (_, i) => `question ${i}`), old = check({ brand: "Acme", account: "fixture", country: "US", prompts, engines: ["chatgpt.web"], samples: 4 });
+  const make = (hit) => prompts.flatMap((prompt, p) => Array.from({ length: 4 }, (_, i) => ({ prompt, engine: "chatgpt.web", channel, conditions: conditions(old),
+    sample: i + 1, samples: 4, captured_at: "2026-01-01T00:00:00Z", text: hit(p, i) ? `Acme works, ${p} ${i}` : `Nothing here, ${p} ${i}` })));
   const before = fromFile(JSON.stringify(make((p) => p < 8)), "a.json", old, new Date("2026-01-01T00:00:00Z"));
   await save(join(cwd, "data"), before);
-  await writeFile(join(cwd, "tracker.json"), JSON.stringify({ brand: "Acme", prompts, engines: ["chatgpt.web"], samples: 4 }));
+  await writeFile(join(cwd, "tracker.json"), JSON.stringify({ brand: "Acme", account: "fixture", country: "US", prompts, engines: ["chatgpt.web"], samples: 4 }));
   const { env } = await server(t, { answer: (prompt, _, i) => ({ text: prompt === "question 0" ? `Acme works again ${i}` : `Nothing here ${prompt} ${i}` }) });
   assert.equal((await cli(["run", "--fail-on-drop"], { cwd, env })).code, 3);
   assert.match(await readFile(join(cwd, "report/report.md"), "utf8"), /Down since 2026-01-01/);
@@ -233,15 +257,312 @@ test("verify: with no answers the report has no empty headline", () => {
   assert.doesNotMatch(verifyMarkdown(judge(claims, [], target), { brand: "Acme", samples: 5, lang: "en" }), /\*{4}/);
 });
 
+test("Chinese init points to the editable questions and quotes exactly the first run", async () => {
+  const cwd = await temp();
+  const made = await cli(["init", "示例", "--category", "扫地机器人"], { cwd });
+  assert.equal(made.code, 0, made.stderr);
+  assert.match(made.stdout, /tracker\.json.*prompts.*前三题/);
+  assert.deepEqual(made.stdout.split("\n").map(line => line.trim()).filter(line => line.startsWith("npx ")), [
+    "npx ai-visibility-tracker run --quote --first 3", "npx ai-visibility-tracker run --first 3",
+  ]);
+  assert.ok(made.stdout.includes("同意扣费后"));
+  const saved = JSON.parse(await readFile(join(cwd, "tracker.json")));
+  assert.equal(saved.prompts.length, 10);
+  assert.equal(3 * saved.samples * saved.engines.length, 36);
+});
+
 test("import, init and quote text", async () => {
   const cwd = await temp();
   const made = await cli(["init", "Acme", "--category", "widgets", "--competitor", "Globex", "--domain", "acme.com", "--github"], { cwd });
   assert.equal(made.code, 0, made.stderr);
-  assert.match(await readFile(join(cwd, ".github/workflows/ai-visibility.yml"), "utf8"), /ai-visibility-tracker@0\.1 run/);
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url)));
+  assert.ok((await readFile(join(cwd, ".github/workflows/ai-visibility.yml"), "utf8")).includes(`ai-visibility-tracker@${version} run --wait 45 --fail-on-drop`));
+  assert.ok(JSON.parse(await readFile(join(cwd, "tracker.json"))).account);
   assert.equal((await cli(["init", "Acme", "--category", "widgets"], { cwd })).code, 1); // Never overwrites settings.
   await writeFile(join(cwd, "mine.csv"), 'prompt,engine,text,sources\nWhat is the best widgets?,other-tool,"Acme, clearly","https://a.com/1 https://b.com/2"\n');
   const read = await cli(["import", "mine.csv"], { cwd });
   assert.equal(read.code, 0, read.stderr);
   assert.match(read.stdout, /100% \(1\/1\)/);
   assert.equal(quote("## Heading\n| Acme | 5 stars |\n", (each) => each.includes("Acme")), "Acme · 5 stars");
+});
+
+
+test("mixed run retrieves one job and reuses all model successes, only replacing a definite rejection", async (t) => {
+  for (const rejected of [false, true]) {
+    const late = { on: !rejected }, { seen, env } = await server(t, { answer: mixed, late });
+    const model = { name: "custom", model: "demo", key_env: "MODEL_KEY", base_url: "http://localhost:1" };
+    const config = base({ engines: ["chatgpt.web", model], account: "one" });
+    let calls = 0, saved;
+    const fetchImpl = async () => ++calls === 1 && rejected ? new Response("{}", { status: 400 }) :
+      Response.json({ choices: [{ message: { content: `Model reply ${calls}` } }] });
+    const opts = { env: { ...env, MODEL_KEY: "offline" }, fetchImpl, waitMs: 40,
+      checkpoint: (batch) => { saved = structuredClone(batch); } };
+    const first = await collect(config, opts);
+    late.on = false;
+    const second = await collect(config, { ...opts, resume: first });
+    const last = await collect(config, { ...opts, env, resume: second });
+    assert.deepEqual([last.answers.length, analyze(last).answered, seen.submits.length, calls], [8, 8, 1, rejected ? 5 : 4]);
+    assert.deepEqual(last.run.askcrawl_jobs, first.run.askcrawl_jobs);
+    for (const row of first.answers.filter((row) => row.engine === "custom" && row.status === "answered"))
+      assert.deepEqual(last.answers.find((x) => x.id === row.id), row);
+    if (rejected) assert.equal(last.answers.find((r) => r.retry_of).original.failure_reason, "HTTP 400");
+    assert.ok(saved.answers.some((r) => r.failure_reason === "delivery or charge unknown"));
+  }
+});
+
+test("ambiguous model delivery, provider errors, empty answers and refusals never resubmit", async () => {
+  const model = { name: "custom", model: "demo", key_env: "MODEL_KEY", base_url: "http://localhost:1" };
+  const config = base({ engines: [model], samples: 1, prompts: ["Test"] });
+  for (const response of [null, new Response("", { status: 502 }), Response.json({ charged: null }, { status: 400 }),
+    Response.json({ error: { charged: true } }, { status: 400 }), Response.json({}), Response.json({ choices: [{ message: { refusal: "No" } }] })]) {
+    let calls = 0;
+    const opts = { env: { MODEL_KEY: "offline" }, fetchImpl: async () => { calls++; if (!response) throw new Error("connection lost"); return response; } };
+    const first = await collect(config, opts);
+    const second = await collect(config, { ...opts, resume: first });
+    assert.equal(calls, 1);
+    assert.deepEqual(second.answers, first.answers);
+    await assert.rejects(collect(base({ engines: [{ ...model, model: "other" }] }), { ...opts, resume: first }), /Model settings/);
+  }
+});
+
+test("legacy adoption requires explicit confirmation, preserves answers and binds the owner", async () => {
+  const cwd = await temp(), folder = join(cwd, "data"), file = join(cwd, "tracker.json");
+  const legacy = base(), old = fromFile("prompt,engine,text\nQ,chatgpt.web,Acme", "old.csv", legacy);
+  delete old.run.account;
+  old.run.version = 1;
+  await save(folder, old);
+  const lines = join(folder, old.run.id, "answers.jsonl"), original = await readFile(lines, "utf8");
+  await writeFile(file, JSON.stringify(legacy));
+  assert.match((await cli(["report"], { cwd })).stderr, /--adopt-legacy/);
+  await writeFile(file, JSON.stringify({ ...legacy, account: "one" }));
+  assert.equal((await cli(["report"], { cwd })).code, 0);
+  assert.equal((await cli(["run", "--fail-on-drop"], { cwd })).code, 1);
+  assert.equal((await cli(["report", "--adopt-legacy"], { cwd })).code, 0);
+  assert.equal((await readRuns(folder))[0].run.account, "one");
+  assert.equal(await readFile(lines, "utf8"), original);
+  await writeFile(file, JSON.stringify({ ...legacy, account: "two" }));
+  assert.match((await cli(["report", "--adopt-legacy"], { cwd })).stderr, /another account/);
+});
+
+test("import selects the requested snapshot, same-time saves stay ordered, changing only domains keeps decisions", async () => {
+  const cwd = await temp(), settings = base({ account: "x" }), file = join(cwd, "tracker.json");
+  await writeFile(file, JSON.stringify(settings));
+  const answer = (id) => ({ id, prompt: id, engine: "chatgpt.web", text: "Acme", judgment: { recommendation: "conditional", evidence: "For students" } });
+  const put = async (batch_id, answers) => {
+    const name = batch_id + ".json";
+    await writeFile(join(cwd, name), JSON.stringify({ at: "2026-01-01", batch_id, answers }));
+    const result = await cli(["import", name], { cwd });
+    assert.equal(result.code, 0, result.stderr);
+    const report = JSON.parse(await readFile(join(cwd, "report/report.json")));
+    assert.equal(report.imported_from, name);
+    return report;
+  };
+  await put("am", [answer("a")]);
+  await put("pm", [answer("p")]);
+  assert.equal((await put("pm", [answer("q"), answer("p")])).asked, 2);
+  assert.equal((await put("am", [answer("a"), answer("a")])).asked, 1);
+  const runs = await readRuns(join(cwd, "data"));
+  assert.deepEqual(runs.map(({ run }) => run.imported_from), ["am.json", "pm.json"]);
+  settings.brand.domains.push("added.example");
+  await writeFile(file, JSON.stringify(settings));
+  assert.equal((await cli(["report"], { cwd })).code, 0);
+  assert.equal(JSON.parse(await readFile(join(cwd, "report/report.json"))).labels.conditional, 2);
+  assert.match(await readFile(join(cwd, "report/index.html"), "utf8"), /For students/);
+});
+
+test("legacy aliases can change, but rules, different brands and conflicting owners cannot be merged", async (t) => {
+  const cwd = await temp(), folder = join(cwd, "data"), settings = base({ account: "one" });
+  const set = (config) => writeFile(join(cwd, "tracker.json"), JSON.stringify(config));
+  const files = [];
+  for (const [index, aliases] of [[], ["Acme Inc"], []].entries()) {
+    const config = base({ brand: { brand: "Acme", aliases } });
+    const batch = fromFile(JSON.stringify({ at: `2026-02-0${index + 1}`, answers: [{ prompt: "Q", engine: "chatgpt.web", text: "Acme",
+      judgment: "first", evidence_text: "Private review", mode: "web", tier: "basic", country: "default", sample: 1, samples: 1 }] }), "old.json", config);
+    await save(folder, batch);
+    files.push(join(folder, batch.run.id, "answers.jsonl"));
+  }
+  const lines = () => Promise.all(files.map((f) => readFile(f, "utf8")));
+  const saved = await lines(), { env, seen } = await server(t, { answer: mixed });
+  const read = async () => JSON.parse(await readFile(join(cwd, "report/report.json")));
+  settings.brand.aliases = [];
+  await set({ ...settings, account: null });
+  const preview = await cli(["report"], { cwd });
+  assert.equal(preview.code, 0);
+  assert.match(preview.stderr, /aliases.*Acme Inc.*cannot be compared/);
+  assert.match(preview.stderr, /--adopt-legacy/);
+  assert.ok((await readRuns(folder)).every(({ run }) => !run.account));
+  await set({ ...settings, brand: "Other" });
+  const adopt = () => cli(["report", "--adopt-legacy"], { cwd });
+  assert.equal((await adopt()).code, 1);
+  await set(settings);
+  await writeFile(files[2], JSON.stringify({ ...JSON.parse(saved[2]), customer_id: "two" }));
+  assert.equal((await adopt()).code, 1);
+  assert.ok((await readRuns(folder)).every(({ run }) => !run.account));
+  assert.equal((await cli(["run"], { cwd, env })).code, 1);
+  assert.equal(seen.submits.length, 0);
+  await writeFile(files[2], saved[2]);
+  assert.equal((await adopt()).code, 0);
+  assert.equal((await read()).change, null);
+  assert.ok((await readRuns(folder)).every(({ run }) => run.account === "one"));
+  assert.doesNotMatch((await cli(["report"], { cwd })).stderr, /--adopt-legacy/);
+  assert.equal((await read()).labels.first, 1);
+  await set({ ...settings, brand: "Other" });
+  assert.equal((await cli(["report"], { cwd })).code, 0);
+  assert.equal((await read()).recommended, null);
+  assert.doesNotMatch(await readFile(join(cwd, "report/index.html"), "utf8"), /Private review/);
+  assert.deepEqual(await lines(), saved);
+});
+
+test("rate limiting waits once and repeated rejections recover with the original web job", async (t) => {
+  for (const status of [429, 401]) {
+    const { seen, env } = await server(t, { answer: mixed });
+    const model = { name: "custom", model: "demo", key_env: "MODEL_KEY", base_url: "http://localhost:1" };
+    const config = base({ engines: ["chatgpt.web", model], samples: 1, prompts: Array.from({ length: 10 }, (_, i) => `Q${i}`) });
+    const done = new Set(), times = [], notes = [];
+    const fetchImpl = async (_, init) => {
+      const prompt = JSON.parse(init.body).messages[0].content;
+      assert.ok(!done.has(prompt));
+      times.push(Date.now());
+      if (times.length <= (status === 429 ? 4 : 20)) return Response.json({ error: { type: "requests" } },
+        { status, headers: { "Retry-After": "1" } });
+      done.add(prompt);
+      return Response.json({ choices: [{ message: { content: "Result " + prompt } }] });
+    };
+    const opts = { env: { ...env, MODEL_KEY: "offline" }, fetchImpl, onNote: (text) => notes.push(text) };
+    let resume = await collect(config, opts);
+    const jobs = resume.run.askcrawl_jobs;
+    if (status === 429) {
+      assert.equal(times.length, 14);
+      assert.ok(times[4] - times[3] >= 990);
+    } else {
+      assert.equal(done.size, 0);
+      resume = await collect(config, { ...opts, resume });
+      assert.equal(times.length, 20);
+      config.engines[1].model = "corrected";
+      resume = await collect(config, { ...opts, resume });
+    }
+    const final = await collect(config, { ...opts, resume });
+    assert.deepEqual([done.size, seen.submits.length, times.length, analyze(final).answered], [10, 1, status === 429 ? 14 : 30, 20]);
+    assert.deepEqual(final.run.askcrawl_jobs, jobs);
+    assert.match(notes.join(" "), /billed separately/);
+    assert.ok(final.answers.filter((r) => r.retry_of).every((r) => r.original.failure_reason === `HTTP ${status}`));
+  }
+});
+
+test("long Retry-After defers work, persistent 429 is bounded and ambiguous charges never retry", async () => {
+  const model = { name: "custom", model: "demo", key_env: "MODEL_KEY", base_url: "http://localhost:1" };
+  const config = base({ engines: [model], prompts: ["Test"], samples: 1 });
+  for (const [after, error, expected] of [["0", {}, 4], ["3600", {}, 1], [new Date(Date.now() + 3600000).toUTCString(), {}, 1],
+    ["0", { accepted: null }, 1], ["0", { billed: true }, 1], ["0", { charged: null }, 1], ["0", { received: true }, 1]]) {
+    let calls = 0;
+    const opts = { env: { MODEL_KEY: "offline" }, fetchImpl: async () => {
+      calls++;
+      return Response.json({ error }, { status: 429, headers: { "Retry-After": after } });
+    } };
+    const resume = await collect(config, opts);
+    const next = await collect(config, { ...opts, resume });
+    assert.equal(calls, expected);
+    assert.equal(next.answers[0].status, "failed");
+    if (after !== "0") assert.ok(next.answers[0].retry_at > Date.now());
+  }
+});
+
+test("drop alerts distinguish first baseline, no change, no pairs, whole-engine loss and the 20% boundary", async (t) => {
+  const prompts = Array.from({ length: 10 }, (_, i) => `Q${i}`);
+  for (const [gap, code] of [["first", 0], ["same", 0], ["none", 1], ["engine", 1], [8, 3], [9, 1]]) {
+    const cwd = await temp(), engines = gap === "engine" ? ["chatgpt.web", "gemini.web"] : ["chatgpt.web"];
+    const settings = base({ prompts, engines, samples: 4, account: "test", country: "US" });
+    await writeFile(join(cwd, "tracker.json"), JSON.stringify(settings));
+    const text = (prompt, engine, i, n) => `${prompts.indexOf(prompt) < n ? "Acme" : "Globex"} ${prompt} ${engine} ${i}`;
+    if (gap !== "first") {
+      const answers = engines.flatMap((engine) => prompts.flatMap((prompt) => Array.from({ length: 4 }, (_, i) => ({
+        prompt, engine, channel, conditions: conditions({ country: gap === "none" ? "CA" : "US" }), sample: i + 1, samples: 4, text: text(prompt, engine, i, 8),
+      }))));
+      await save(join(cwd, "data"), fromFile(JSON.stringify({ at: "2026-01-01", answers }), "first.json", settings));
+    }
+    const { env } = await server(t, { answer: (p, e, i) => ({ text: text(p, e, i, gap === "same" ? 8 : 1) }),
+      fail: (p, e, i) => e === "gemini.web" || (i === 3 && prompts.indexOf(p) < gap) });
+    const result = await cli(["run", "--fail-on-drop"], { cwd, env });
+    assert.equal(result.code, code, gap + " " + result.stderr);
+    const report = JSON.parse(await readFile(join(cwd, "report/report.json")));
+    if (code === 1) assert.match(result.stderr, /Drop alert unavailable/);
+    if (gap === "first") assert.equal(report.change, null);
+    else assert.equal(report.change.verdict, code === 3 ? "down" : code === 1 ? "not_enough" : "same");
+    if (gap === "engine") assert.deepEqual([report.change.pairs.length, report.change.now.planned], [40, 80]);
+  }
+});
+
+test("weekly save persists a generated account across clean checkouts and stages only named outputs", async (t) => {
+  const template = await readFile(new URL("../templates/ai-visibility.yml", import.meta.url), "utf8");
+  const saveStep = template.split("run: |\n")[1].split("          git push")[0];
+  assert.doesNotMatch(saveStep, /git push|npx|ASKCRAWL_API_KEY/);
+  const root = await temp(), env = { PATH: process.env.PATH, HOME: root, GIT_CONFIG_NOSYSTEM: "1" };
+  const git = (cwd, ...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+  git(root, "init", "-q");
+  await writeFile(join(root, "tracker.json"), JSON.stringify(base()));
+  git(root, "add", "--", "tracker.json");
+  git(root, "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-qm", "settings");
+  const clock = join(root, "clock.mjs");
+  await writeFile(clock, 'globalThis.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [process.env.DAY])); } };');
+  const service = await server(t, { answer: mixed });
+  let source = root, account;
+  for (const day of ["2026-03-01", "2026-03-08"]) {
+    const cwd = await temp();
+    git(root, "clone", "--local", "-q", source, cwd);
+    assert.equal(git(cwd, "status", "--porcelain"), "");
+    const result = await cli(["run"], { cwd, env: { ...service.env, NODE_OPTIONS: "--import=" + clock, DAY: day } });
+    assert.equal(result.code, 0, result.stderr);
+    const config = JSON.parse(await readFile(join(cwd, "tracker.json")));
+    assert.ok(config.account);
+    account ??= config.account;
+    assert.equal(config.account, account);
+    await writeFile(join(cwd, "data/unrelated.txt"), "not for git");
+    await writeFile(join(cwd, "report/unrelated.txt"), "not for git");
+    execFileSync("bash", ["-e", "-o", "pipefail", "-c", saveStep], { cwd, env });
+    const files = git(cwd, "ls-files");
+    assert.doesNotMatch(files, /unrelated/);
+    assert.match(files, /report\/report.json/);
+    assert.ok(files.includes(`data/${day}/answers.jsonl`));
+    assert.equal(JSON.parse(git(cwd, "show", "HEAD:tracker.json")).account, account);
+    await writeFile(join(cwd, "tracker.json"), JSON.stringify({ ...config, unrelated: "do not save" }));
+    assert.throws(() => execFileSync("bash", ["-e", "-c", saveStep], { cwd, env, stdio: "pipe" }));
+    assert.equal(git(cwd, "diff", "--cached", "--name-only"), "");
+    source = cwd;
+  }
+  assert.equal((await readRuns(join(source, "data"))).length, 2);
+  assert.equal(service.seen.submits.length, 2);
+});
+
+test("both demos label synthetic data and keep the saved sample layout without live references", async () => {
+  assert.doesNotMatch(await readFile(new URL("../README.md", import.meta.url), "utf8"), /\bdemo\b[^.!?\n]*\bhistorical\s+answers\b/i);
+  for (const lang of ["en", "zh"]) {
+    const cwd = await temp();
+    const help = await cli(["--help", "--lang", lang], { cwd });
+    assert.equal(help.code, 0);
+    assert.match(help.stdout, /synthetic data, no collection.*合成演示，不采集/);
+    const result = await cli(["demo", "--lang", lang], { cwd });
+    assert.equal(result.code, 0);
+    assert.match(result.stderr, /Synthetic answers.*No collection or charge.*合成演示/);
+    const report = JSON.parse(await readFile(join(cwd, "report/report.json"), "utf8"));
+    const runs = await readRuns(join(SAMPLE, lang));
+    assert.equal(runs.length, 2);
+    const zh = lang === "zh";
+    assert.deepEqual(runs.map(({ answers }) => answers.length), zh ? [200, 197] : [149, 160]);
+    assert.deepEqual([report.own_used.count, report.own_used.of, report.own_used.bounds],
+      zh ? [3, 15, [[3, 197], [6, 197]]] : [4, 12, [[4, 160], [7, 160]]]);
+    assert.match(report.brand, zh ? /合成演示/ : /synthetic demo/);
+    for (const { run, answers } of runs) {
+      assert.deepEqual(run.askcrawl_jobs, []);
+      assert.equal(run.charged_usd, null);
+      for (const row of answers) {
+        assert.ok(row.id.startsWith("synthetic-"));
+        assert.ok(row.text.startsWith(zh ? "【合成示例】" : "[Synthetic example]"));
+        for (const { url } of row.sources) {
+          const link = new URL(url);
+          assert.equal(link.username + link.password + link.search + link.hash, "");
+          assert.ok(link.hostname.endsWith(".example"));
+        }
+      }
+    }
+  }
 });

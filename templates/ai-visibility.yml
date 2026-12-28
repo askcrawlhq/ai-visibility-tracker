@@ -19,22 +19,40 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # Exit code 3 means you are named clearly less often than last time: GitHub then emails you about the failed run.
-      - run: npx --yes ai-visibility-tracker@0.1 run --wait 45 --fail-on-drop
+      # A clear drop exits 3. No pairs or more than 20% unmatched exits 1.
+      - run: npx --yes ai-visibility-tracker@0.2.0 run --wait 45 --fail-on-drop
         env:
           ASKCRAWL_API_KEY: ${{ secrets.ASKCRAWL_API_KEY }}
       - name: Save the answers and the report
         if: always()
         run: |
+          set -o pipefail
           [ -d data ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data report
+          # Carry only the generated account change to the next checkout. Keys stay in Actions secrets.
+          git show HEAD:tracker.json | node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { isDeepStrictEqual } from "node:util";
+            const saved = JSON.parse(readFileSync(0, "utf8"));
+            const current = JSON.parse(readFileSync("tracker.json", "utf8"));
+            if (!saved.account && /^[0-9a-f-]{36}$/.test(current.account)) saved.account = current.account;
+            if (!isDeepStrictEqual(current, saved)) throw new Error("Unexpected settings change");
+          '
+          git add -u -- tracker.json
+          for file in data/????-??-??{,-[0-9]*}/{run.json,answers.jsonl} report/{index.html,report.md,report.json,pages.csv}; do
+            if [[ "$file" == data/* && ! "$file" =~ ^data/[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]+)?/ ]]; then continue; fi
+            if [ -f "$file" ]; then git add -- "$file"; fi
+          done
           git diff --cached --quiet || git commit -m "AI visibility $(date -u +%F)"
           git push
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ai-visibility-report
-          path: report/
+          path: |
+            report/index.html
+            report/report.md
+            report/report.json
+            report/pages.csv
           if-no-files-found: ignore

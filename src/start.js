@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 // First settings: ten questions, a few platforms, and a price that is known before anything runs.
 export const ENGINES = { en: ["chatgpt.web", "google.ai_overview", "gemini.web"], zh: ["doubao.web_signed_out", "baidu.ai_search", "qwen.web", "ernie.web"] };
 
@@ -8,6 +9,6 @@ const QUESTIONS = {
 export const questions = (category, lang) => QUESTIONS[lang](category.trim());
 
 export const settings = ({ brand, domains, competitors, prompts, engines, lang }) => ({
-  brand: { brand, aliases: [], domains }, competitors: competitors.map((each) => ({ brand: each })),
+  account: randomUUID(), brand: { brand, aliases: [], domains }, competitors: competitors.map((each) => ({ brand: each })),
   prompts, engines: engines.length > 0 ? engines : ENGINES[lang], samples: 3, max_spend_usd: "1.00", language: lang,
 });

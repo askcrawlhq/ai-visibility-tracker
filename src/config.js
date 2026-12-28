@@ -49,7 +49,9 @@ export function check(raw) {
   if (!/^\d+(\.\d+)?$/.test(max)) throw new UserError('max_spend_usd has to be an amount, such as "1.00"');
   const language = raw.language ?? "en";
   if (!["en", "zh"].includes(language)) throw new UserError('language is "en" or "zh"');
+  if (raw.account != null && (typeof raw.account !== "string" || !raw.account.trim())) throw new UserError("account needs a stable, nonempty identifier");
   const config = {
+    account: raw.account?.trim() ?? null,
     brand: brand(raw.brand, "brand"), competitors: list(raw.competitors, "competitors").map((each, i) => brand(each, `competitors[${i}]`)),
     prompts, engines, samples, max_spend_usd: max, language, country: raw.country ?? null, region: raw.region ?? null,
   };
