@@ -1,14 +1,19 @@
-# AI 可见度（GEO）监测工具
+# 开源 GEO 监测系统，可接豆包、DeepSeek、元宝
 
-`ai-visibility-tracker` 是 AskCrawl 开源的 AI 可见度（GEO）监测工具。填上你的品牌和客户会问的问题，它去豆包、DeepSeek、千问、元宝、文心、百度 AI 搜索、ChatGPT 等平台的网页、App 和接口里提问，返回一份报告：每家 AI 提到你几次、推荐了哪些对手、列出或明确引用了哪些网页，接下来该做什么。一条命令就能跑，放到 GitHub 上每周自己跑，不用服务器，没有月费。
+AskCrawl 的 `ai-visibility-tracker` 按你的题单监测品牌。报告列出各平台提到你几次、推荐了谁、哪些网页被明确引用。软件免费，真实采集按量付费，报价不扣费。
 
-先看一份做好的报告，不用注册：
+本仓库源码为 0.2.0。用 `npm view ai-visibility-tracker version` 查看 npm 发行版。0.1.2 会把用途未知的来源算进明引，0.2.0 单列未知。用 Node.js 22 以上版本运行源码，无需注册即可复现下图。
 
 ```bash
-npx ai-visibility-tracker demo --lang zh
+git clone https://github.com/askcrawlhq/ai-visibility-tracker.git
+cd ai-visibility-tracker
+npm install --ignore-scripts
+node bin/cli.js demo --lang zh
 ```
 
-这是耳机选购的合成演示。品牌、问题、回答、来源、日期和各平台的表现均为虚构。演示只读包内样例，不调用采集接口，不扣费。首次用 npx 可能下载软件包。
+下文的 `npx ai-visibility-tracker` 调用 npm 版。若仍是 0.1.2，请改用 `node bin/cli.js` 运行源码，在其他目录请写该文件的完整路径。
+
+这是耳机选购的合成演示。品牌、问题、回答、来源、日期和各平台的表现均为虚构。演示只读包内样例，不调用采集接口，不扣费。首次安装依赖需要联网。
 
 下图是第二期报告。计划收集 200 条，缺 3 条。197 条回答中，49 条明确推荐纸颂，2 条看不出是否推荐。18 条列出品牌官网，其中 3 条明确引用，12 条只列在搜索结果里，3 条用途未知。报告只在用途明确的 15 条里计算引用比例。[核对旧报告数字](CHANGELOG.md)。
 
@@ -59,6 +64,8 @@ npx ai-visibility-tracker run --quote --first 3
 ```bash
 npx ai-visibility-tracker run --first 3
 ```
+
+想换成三个手机 App，可把配置另存为 `apps.json`，把 `engines` 改成 `["doubao.app", "deepseek.app", "yuanbao.app"]`，`samples` 设为 1。先用 `run --quote --first 1 --config apps.json` 看一道题在三个 App 各问一次的总价。只报价，不采集，不扣费。
 
 **付费进阶。** 10 题全采是 120 条，最多 `$0.63`，超过试用余额和 100 条未结限制。需先充值，另开目录，用完整题集重新报价和确认。`max_spend_usd` 仅限制单次采集，不能代替查余额。没有月费，没采到的不收费。同一 UTC 日期用原配置和相同题数重跑，可按已保存的编号取回原任务。
 
