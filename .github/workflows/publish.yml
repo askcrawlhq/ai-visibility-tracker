@@ -1,0 +1,207 @@
+name: Build or stage ai-visibility-tracker 0.2.0
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Build only, or stage an independently reviewed build
+        type: choice
+        options: [build, stage]
+        default: build
+        required: true
+      build_run:
+        description: Original build run ID (stage only)
+        type: string
+      artifact_id:
+        description: Original artifact ID (stage only)
+        type: string
+      review_sha256:
+        description: SHA-256 of the private review record (stage only)
+        type: string
+      reviewed_commit:
+        description: Reviewed 40-character public main commit including this workflow
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: tracker-0.2.0
+  cancel-in-progress: false
+env:
+  TGZ: ai-visibility-tracker-0.2.0.tgz
+  SHA256: 73cbe7c38dce93ace754552c3e11c5e0cc53652f6a1042e0d647b07d2ac695d7
+  REMOTE: https://github.com/askcrawlhq/ai-visibility-tracker.git
+
+jobs:
+  target:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Require the reviewed public main
+        env:
+          REVIEWED: ${{ inputs.reviewed_commit }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = askcrawlhq/ai-visibility-tracker
+          test "$GITHUB_REPOSITORY_ID" = 1508616960
+          test "$GITHUB_REPOSITORY_OWNER_ID" = 363941245
+          test "$GITHUB_REF" = refs/heads/main
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          [[ "$REVIEWED" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_SHA" = "$REVIEWED"
+          test "$(git -c http.followRedirects=false ls-remote --exit-code "$REMOTE" refs/heads/main | cut -f1)" = "$REVIEWED"
+
+  candidate:
+    if: inputs.operation == 'build'
+    needs: target
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - name: Check source and pack once
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$(git rev-parse HEAD^)"
+          test "$(git rev-parse HEAD^:)" = 6fc1de3531d5f951c1a25a8f328e24d928c2f30a
+          test "$(git diff --name-status HEAD^ HEAD)" = $'A\t.github/workflows/publish.yml'
+          test "$(git ls-tree HEAD .github/workflows/publish.yml | cut -d' ' -f1)" = 100644
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(node --version)" = v24.19.0
+          test "$(npm --version)" = 11.17.0
+          jq -e --arg repo "git+$REMOTE" '.name == "ai-visibility-tracker" and .version == "0.2.0"
+            and .repository.url == $repo and .license == "MIT" and ( .private | not )
+            and (has("publishConfig") | not)' package.json >/dev/null
+          mkdir "$RUNNER_TEMP/review"
+          npm pack --ignore-scripts --offline --pack-destination "$RUNNER_TEMP/review"
+          cd "$RUNNER_TEMP/review"
+          test "$(ls -A)" = "$TGZ"
+          echo "$SHA256  $TGZ" | sha256sum -c -
+      - id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/review/${{ env.TGZ }}
+          create-storage-record: false
+          push-to-registry: false
+      - name: Keep the signed bundle beside the unchanged tarball
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/review"
+          test -s "$BUNDLE"
+          cp "$BUNDLE" "$TGZ.jsonl"
+          echo "$SHA256  $TGZ" | sha256sum -c -
+          sha256sum "$TGZ" > SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tracker-${{ github.run_id }}
+          path: ${{ runner.temp }}/review/
+          if-no-files-found: error
+          retention-days: 7
+
+  stage:
+    if: inputs.operation == 'stage'
+    needs: target
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-stage
+    permissions:
+      actions: read
+      contents: read
+      attestations: read
+      id-token: write
+    env:
+      BUILD: ${{ inputs.build_run }}
+      ARTIFACT: ${{ inputs.artifact_id }}
+    steps:
+      - name: Require a separate grant for the reviewed build
+        env:
+          GRANT: ${{ vars.TRACKER_STAGE_GRANT }}
+          REVIEW: ${{ inputs.review_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF_PROTECTED" = true
+          [[ "$BUILD" =~ ^[1-9][0-9]*$ && "$ARTIFACT" =~ ^[1-9][0-9]*$ ]]
+          [[ "$REVIEW" =~ ^[0-9a-f]{64}$ ]]
+          test "$GRANT" = "$GITHUB_SHA:$BUILD:$ARTIFACT:$SHA256:$REVIEW"
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$BUILD"
+          gh api "$api" | jq -e --arg sha "$GITHUB_SHA" --arg run "$BUILD" '
+            (.id | tostring) == $run and .run_attempt == 1 and .event == "workflow_dispatch"
+            and .path == ".github/workflows/publish.yml" and .repository.id == 1508616960
+            and .head_branch == "main" and .head_sha == $sha and .conclusion == "success"' >/dev/null
+          gh api "$api/artifacts" | jq -e --arg name "tracker-$BUILD" --arg id "$ARTIFACT" '
+            .total_count == 1 and .artifacts[0].name == $name and .artifacts[0].expired == false
+            and (.artifacts[0].id | tostring) == $id' >/dev/null
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          artifact-ids: ${{ inputs.artifact_id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/verified
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - name: Verify the original bundle and tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/verified"
+          shopt -s dotglob nullglob
+          entries=(*)
+          test "${#entries[@]}" = 3
+          for f in SHA256SUMS "$TGZ" "$TGZ.jsonl"; do
+            test -s "$f" && test -f "$f" && test ! -L "$f" || exit 1
+          done
+          test "$(cat SHA256SUMS)" = "$SHA256  $TGZ"
+          echo "$SHA256  $TGZ" | sha256sum -c -
+          gh attestation verify "$TGZ" --bundle "$TGZ.jsonl" --repo "$GITHUB_REPOSITORY" \
+            --source-digest "$GITHUB_SHA" --source-ref refs/heads/main --deny-self-hosted-runners \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish.yml"
+      - name: Stage this archive only via npm OIDC
+        env:
+          NPM_CONFIG_USERCONFIG: /dev/null
+          NPM_CONFIG_GLOBALCONFIG: ${{ runner.temp }}/empty.npmrc
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/verified"
+          test "$(node --version)" = v24.19.0
+          test "$(npm --version)" = 11.17.0
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}"
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}"
+          test -z "${NODE_AUTH_TOKEN:-}${NPM_TOKEN:-}${NPM_ID_TOKEN:-}"
+          test "$(git -c http.followRedirects=false ls-remote --exit-code "$REMOTE" refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          curl -qfsS --max-time 20 https://registry.npmjs.org/ai-visibility-tracker |
+            jq -e '.name == "ai-visibility-tracker" and ."dist-tags".latest == "0.1.2"
+              and .versions["0.1.2"].version == "0.1.2" and (.versions | has("0.2.0") | not)' >/dev/null
+          echo "$SHA256  $TGZ" | sha256sum -c -
+          npm stage publish "./$TGZ" --provenance --ignore-scripts --access public \
+            --registry=https://registry.npmjs.org/ --fetch-retries=0 --json > "$RUNNER_TEMP/stage.json"
+          sri="sha512-$(openssl dgst -sha512 -binary "$TGZ" | openssl base64 -A)"
+          id=$(jq -er --arg sri "$sri" '.["ai-visibility-tracker"]
+            | select(.id == "ai-visibility-tracker@0.2.0" and .integrity == $sri)
+            | .stageId | select(test("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"))' "$RUNNER_TEMP/stage.json")
+          printf 'Stage ID %s\n\nBuild %s / artifact %s\n\n%s\n\n%s\n' "$id" "$BUILD" "$ARTIFACT" "$SHA256" "$sri" >> "$GITHUB_STEP_SUMMARY"
