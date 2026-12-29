@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-29)
+
+The weekly workflow uploads a report only when that run wrote one. Before, a run that stopped early could attach last week's files. To update an existing workflow, copy the `collect` step and the upload condition from [`templates/ai-visibility.yml`](templates/ai-visibility.yml).
+
+每周自动跑的那份流程，只有这次真写出新报告才会上传。以前中途停下的那次，可能把上周的报告当成本周的附上。已经在用的，照 [`templates/ai-visibility.yml`](templates/ai-visibility.yml) 换掉 `collect` 那一步和上传条件。
+
 ## 0.2.0 (2026-12-29)
 
 - Quote and collect the same questions. The Chinese first run uses only the first three. The English and Chinese guides each assume a separate unused trial. A full Chinese run requires paid credit.

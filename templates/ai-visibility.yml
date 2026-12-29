@@ -20,7 +20,18 @@ jobs:
         with:
           node-version: 24
       # A clear drop exits 3. No pairs or more than 20% unmatched exits 1.
-      - run: npx --yes ai-visibility-tracker@0.2.0 run --wait 45 --fail-on-drop
+      - id: collect
+        run: |-
+          out=$(mktemp -d "$RUNNER_TEMP/ai-visibility.XXXXXXXX")
+          status=0
+          npx --yes ai-visibility-tracker@0.2.1 run --wait 45 --fail-on-drop --out "$out" || status=$?
+          # The CLI appends the step summary only after writing all four files.
+          if [[ -s "$out/report.md" && -s "$GITHUB_STEP_SUMMARY" ]]; then
+            mkdir -p report
+            cp "$out"/{index.html,report.md,report.json,pages.csv} report/
+            echo 'fresh=true' >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
         env:
           ASKCRAWL_API_KEY: ${{ secrets.ASKCRAWL_API_KEY }}
       - name: Save the answers and the report
@@ -47,7 +58,7 @@ jobs:
           git diff --cached --quiet || git commit -m "AI visibility $(date -u +%F)"
           git push
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.collect.outputs.fresh == 'true'
         with:
           name: ai-visibility-report
           path: |

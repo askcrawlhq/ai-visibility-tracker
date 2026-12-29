@@ -70,7 +70,7 @@ npx ai-visibility-tracker run --first 3
 
 ## 每周自动跑
 
-`init --github` 生成的模板固定用 0.2.0，换版本由你决定，不会某天自己变。
+`init --github` 生成的模板固定用 0.2.1，换版本由你决定，不会某天自己变。
 
 `init` 时加上 `--github`，会多写一个 `.github/workflows/ai-visibility.yml`。提交到仓库，把 Key 存成仓库密钥 `ASKCRAWL_API_KEY`，每周一自动问一轮：回答存进你的仓库，报告显示在那次运行的页面上。明显跌了，GitHub 会发邮件提醒你。公开仓库里谁都能看到结果，自己的品牌请用私有仓库。
 

@@ -66,7 +66,7 @@ Your model provider bills separately. The tracker keeps successful model answers
 
 ## Run it every week
 
-The `init --github` template pins 0.2.0, so a scheduled run never changes version on its own.
+The `init --github` template pins 0.2.1, so a scheduled run never changes version on its own.
 
 ```bash
 npx ai-visibility-tracker init "Acme" --category "note-taking app" --github

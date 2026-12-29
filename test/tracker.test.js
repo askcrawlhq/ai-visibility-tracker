@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -489,6 +489,33 @@ test("drop alerts distinguish first baseline, no change, no pairs, whole-engine 
     if (gap === "first") assert.equal(report.change, null);
     else assert.equal(report.change.verdict, code === 3 ? "down" : code === 1 ? "not_enough" : "same");
     if (gap === "engine") assert.deepEqual([report.change.pairs.length, report.change.now.planned], [40, 80]);
+  }
+});
+
+test("weekly run uploads a report only when this run wrote one", async () => {
+  const template = await readFile(new URL("../templates/ai-visibility.yml", import.meta.url), "utf8");
+  assert.match(template, /if: always\(\) && steps\.collect\.outputs\.fresh == 'true'/);
+  const step = template.split("run: |-\n")[1].split("        env:")[0];
+  // [what this run writes, exit code] -> is last week's report replaced and offered for upload?
+  for (const [writes, code, fresh] of [["", 1, false], ["", 0, false], ["files", 1, false], ["files summary", 0, true], ["files summary", 3, true]]) {
+    const cwd = await temp(), bin = join(cwd, "bin"), output = join(cwd, "output"), summary = join(cwd, "summary");
+    await mkdir(bin);
+    await mkdir(join(cwd, "report"));
+    await writeFile(join(cwd, "report/report.md"), "last week");
+    await writeFile(output, "");
+    await writeFile(summary, "");
+    await writeFile(join(bin, "npx"), `#!/bin/bash
+out="\${@: -1}"
+[[ "${writes}" == *files* ]] && for f in index.html report.md report.json pages.csv; do echo "this week" > "$out/$f"; done
+[[ "${writes}" == *summary* ]] && echo done >> "$GITHUB_STEP_SUMMARY"
+exit ${code}
+`);
+    await chmod(join(bin, "npx"), 0o755);
+    const env = { PATH: bin + ":" + process.env.PATH, RUNNER_TEMP: cwd, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary };
+    const exit = await new Promise((done) => execFile("bash", ["-e", "-c", step], { cwd, env }, (error) => done(error?.code ?? 0)));
+    assert.equal(exit, code);
+    assert.equal((await readFile(output, "utf8")).trim(), fresh ? "fresh=true" : "");
+    assert.equal((await readFile(join(cwd, "report/report.md"), "utf8")).trim(), fresh ? "this week" : "last week");
   }
 });
 
