@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-29)
 
 - Quote and collect the same questions. The Chinese first run uses only the first three. The English and Chinese guides each assume a separate unused trial. A full Chinese run requires paid credit.
 
