@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 // First settings: ten questions, a few platforms, and a price that is known before anything runs.
-export const ENGINES = { en: ["chatgpt.web", "google.ai_overview", "gemini.web"], zh: ["doubao.web_signed_out", "baidu.ai_search", "qwen.web", "ernie.web"] };
+export const ENGINES = { en: ["chatgpt.web", "google.ai_overview", "gemini.web"], zh: ["doubao.web_signed_out", "baidu.ai_search", "qwen.web", "gemini.web"] };
 
 const QUESTIONS = {
   en: (c) => [`What is the best ${c}?`, `Which ${c} would you recommend on a small budget?`, `What should I look for when choosing ${c}?`, `Which ${c} do experts recommend?`, `What is the best ${c} for beginners?`, `Which ${c} has the best reviews?`, `Compare the most popular ${c}`, `Which ${c} is worth the money?`, `Which ${c} should I avoid?`, `What are good alternatives to the best-known ${c}?`],

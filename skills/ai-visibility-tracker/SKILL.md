@@ -30,7 +30,7 @@ Choose one workflow per fresh `$0.20` trial. Use a separate empty folder without
 ### 中文
 
 1. `npx ai-visibility-tracker init "你的品牌" --category "扫地机器人" --domain example.com --competitor "对手" --lang zh`。先不设 Key，核对 `tracker.json` 的前三题，再设置 Key。
-2. `npx ai-visibility-tracker run --quote --first 3` 只报价。豆包、百度 AI 搜索、千问、文心各问 3 次，36 条回答约 `$0.18765`。中英文各按独立的新账户算。
+2. `npx ai-visibility-tracker run --quote --first 3` 只报价。豆包、百度 AI 搜索、千问、Gemini 各问 3 次，36 条回答约 `$0.189`。中英文各按独立的新账户算。
 3. 核对余额和报价，等用户明确同意花费，再原样执行 `npx ai-visibility-tracker run --first 3`，只提交前三题。
 
 Read `report/report.json`. If interrupted, check for an existing job ID before retrying. Retrieve the same saved job on the same UTC day with the same settings and flags. Stop on uncertain submission.

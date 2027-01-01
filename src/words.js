@@ -5,7 +5,7 @@ const NAMES = {
   "google.ai_overview": ["Google AI Overviews", "谷歌 AI 概览"], "google.ai_mode": ["Google AI Mode", "谷歌 AI 模式"], "bing.copilot_search": ["Bing Copilot Search", "必应 Copilot 搜索"],
   "deepseek.web": ["DeepSeek", "DeepSeek 网页"], "deepseek.app": ["DeepSeek app", "DeepSeek App"], "deepseek.api": ["DeepSeek API", "DeepSeek 接口"],
   "doubao.web": ["Doubao", "豆包网页"], "doubao.web_signed_out": ["Doubao (signed out)", "豆包网页（未登录）"], "doubao.app": ["Doubao app", "豆包 App"],
-  "yuanbao.web": ["Yuanbao", "元宝网页"], "yuanbao.app": ["Yuanbao app", "元宝 App"], "qwen.web": ["Qwen", "千问网页"], "qwen.app": ["Qwen app", "千问 App"], "ernie.web": ["ERNIE", "文心网页"], "ernie.app": ["ERNIE app", "文心 App"],
+  "yuanbao.web": ["Yuanbao", "元宝网页"], "yuanbao.app": ["Yuanbao app", "元宝 App"], "qwen.web": ["Qwen", "千问网页"], "qwen.app": ["Qwen app", "千问 App"], "ernie.web_screenshot": ["ERNIE", "文心网页"], "ernie.app": ["ERNIE app", "文心 App"],
   "kimi.web": ["Kimi", "Kimi 网页"], "kimi.app": ["Kimi app", "Kimi App"], "baidu.ai_search": ["Baidu AI Search", "百度 AI 搜索"], "quark.search": ["Quark", "夸克"],
 };
 export const nameOf = (id, lang) => NAMES[id]?.[lang === "zh" ? 1 : 0] ?? id;
@@ -14,7 +14,7 @@ export function idOf(text) {
   const plain = text.trim().toLowerCase().replace(/[\s_\-（）()]+/g, "");
   if (/^[a-z0-9_]+\.[a-z0-9_]+$/.test(text.trim())) return text.trim();
   for (const [id, both] of Object.entries(NAMES)) if (both.some((each) => each.toLowerCase().replace(/[\s_\-（）()]+/g, "") === plain)) return id;
-  return { 豆包: "doubao.web_signed_out", 千问: "qwen.web", 通义千问: "qwen.web", 通义: "qwen.web", 元宝: "yuanbao.web", 腾讯元宝: "yuanbao.web", 文心: "ernie.web", 文心一言: "ernie.web", 百度ai: "baidu.ai_search", 百度: "baidu.ai_search", kimi: "kimi.web", copilot: "copilot.web", googleaioverview: "google.ai_overview", aioverviews: "google.ai_overview", aioverview: "google.ai_overview", aimode: "google.ai_mode" }[plain] ?? null;
+  return { 豆包: "doubao.web_signed_out", 千问: "qwen.web", 通义千问: "qwen.web", 通义: "qwen.web", 元宝: "yuanbao.web", 腾讯元宝: "yuanbao.web", 文心: "ernie.web_screenshot", 文心一言: "ernie.web_screenshot", 百度ai: "baidu.ai_search", 百度: "baidu.ai_search", kimi: "kimi.web", copilot: "copilot.web", googleaioverview: "google.ai_overview", aioverviews: "google.ai_overview", aioverview: "google.ai_overview", aimode: "google.ai_mode" }[plain] ?? null;
 }
 export const percent = (value) => (value === null || value === undefined ? "–" : `${Math.round(value * 100)}%`);
 export const range = (each) => each.enough ? `${percent(each.low)}–${percent(each.high)}` : "–";

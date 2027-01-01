@@ -50,7 +50,7 @@ node sample/weekly/demo.js report/weekly
 npx ai-visibility-tracker init "你的品牌" --category "扫地机器人" --domain example.com --competitor "对手" --lang zh
 ```
 
-再在环境中设置 `ASKCRAWL_API_KEY`，只报价。豆包、百度 AI 搜索、千问、文心各问 3 次。仅前三题，共 36 条回答，最多 `$0.19`（当前报价 `$0.18765`）。
+再在环境中设置 `ASKCRAWL_API_KEY`，只报价。豆包、百度 AI 搜索、千问、Gemini 各问 3 次。仅前三题，共 36 条回答，最多 `$0.19`（当前报价 `$0.189`）。
 
 ```bash
 npx ai-visibility-tracker run --quote --first 3
